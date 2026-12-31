@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101522">
+  <title>Gradeflow — CGPA Calculator</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1020;
+      --panel: #141c2e;
+      --panel-2: #1a253a;
+      --text: #f3f6ff;
+      --muted: #9aa8c0;
+      --line: #2a3852;
+      --accent: #8b9cff;
+      --accent-2: #b2bcff;
+      --danger: #ff8e9b;
+      --success: #83e0bd;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; padding: 28px 16px 48px;
+      background: radial-gradient(ellipse at 50% -20%, #27345d 0, var(--bg) 55%);
+      color: var(--text); font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    .shell { width: min(760px, 100%); margin: 0 auto; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 28px; }
+    .brand { display: flex; align-items: center; gap: 11px; font-weight: 750; letter-spacing: .2px; }
+    .logo { width: 39px; height: 39px; display: grid; place-items: center; border-radius: 13px; background: linear-gradient(135deg, #9eabff, #6c79e8); color: #11182b; font-size: 20px; font-weight: 900; }
+    .tag { color: var(--muted); font-size: 12px; border: 1px solid var(--line); border-radius: 999px; padding: 7px 10px; }
+    .intro { margin-bottom: 22px; }
+    h1 { margin: 0 0 8px; font-size: clamp(29px, 6vw, 42px); letter-spacing: -1.5px; }
+    .intro p { color: var(--muted); margin: 0; line-height: 1.55; }
+    .card { background: rgba(20, 28, 46, .94); border: 1px solid var(--line); border-radius: 22px; padding: clamp(17px, 4vw, 25px); box-shadow: 0 22px 70px #0005; }
+    .section-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+    h2 { font-size: 17px; margin: 0; }
+    .count { font-size: 12px; color: var(--muted); }
+    .subject-list { display: grid; gap: 11px; }
+    .subject-row { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(70px, .7fr) minmax(90px, .85fr) 40px; gap: 9px; align-items: end; padding: 12px; background: var(--panel-2); border: 1px solid #293650; border-radius: 15px; }
+    label { display: block; color: var(--muted); font-size: 11px; margin: 0 0 7px 2px; }
+    input { width: 100%; min-width: 0; border: 1px solid #35445f; background: #101829; color: var(--text); border-radius: 10px; padding: 12px 10px; font: inherit; font-size: 14px; outline: none; }
+    input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px #8b9cff20; }
+    button { border: 0; cursor: pointer; font: inherit; }
+    .remove { height: 42px; border-radius: 10px; color: #ffabb4; background: #482b3b; font-size: 20px; }
+    .add { margin-top: 13px; background: transparent; color: var(--accent-2); border: 1px dashed #6574aa; border-radius: 12px; padding: 12px 15px; width: 100%; font-weight: 650; }
+    .calculate { margin-top: 20px; width: 100%; border-radius: 13px; padding: 15px; color: #10172a; background: linear-gradient(100deg, #aeb9ff, #8796ff); font-weight: 800; font-size: 15px; box-shadow: 0 8px 24px #8796ff30; }
+    .result { display: none; margin-top: 18px; border-radius: 17px; padding: 19px; background: linear-gradient(135deg, #202d4a, #1a2940); border: 1px solid #52618b; }
+    .result.show { display: block; }
+    .result-label { color: var(--muted); font-size: 12px; }
+    .score { font-size: clamp(42px, 10vw, 58px); font-weight: 800; letter-spacing: -2px; margin: 5px 0 2px; }
+    .result-meta { color: var(--muted); font-size: 12px; }
+    .error { display: none; margin-top: 14px; color: var(--danger); font-size: 13px; }
+    .error.show { display: block; }
+    .formula { margin: 17px 2px 0; color: var(--muted); font-size: 12px; line-height: 1.6; text-align: center; }
+    footer { text-align: center; color: #71809b; font-size: 11px; margin-top: 20px; }
+    @media (max-width: 560px) {
+      body { padding: 20px 12px 35px; }
+      header { margin-bottom: 23px; }
+      .tag { font-size: 10px; }
+      .subject-row { grid-template-columns: 1fr 1fr 1fr 36px; gap: 6px; padding: 9px; }
+      input { padding: 11px 7px; font-size: 13px; }
+      label { font-size: 10px; }
+      .remove { height: 40px; }
+    }
+    @media (max-width: 370px) {
+      .subject-row { grid-template-columns: 1fr 1fr; }
+      .remove { grid-column: 2; width: 40px; justify-self: end; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div class="brand"><div class="logo">G</div><span>GRADEFLOW</span></div>
+      <span class="tag">STUDENT TOOL · 01</span>
+    </header>
+
+    <section class="intro">
+      <h1>Your CGPA,<br>made simple.</h1>
+      <p>Enter your subjects, credits and grade points to calculate your credit-weighted CGPA.</p>
+    </section>
+
+    <section class="card">
+      <div class="section-top">
+        <h2>Subject details</h2>
+        <span class="count" id="count">2 subjects</span>
+      </div>
+      <div class="subject-list" id="subject-list"></div>
+      <button class="add" id="add" type="button">＋ Add another subject</button>
+      <button class="calculate" id="calculate" type="button">Calculate my CGPA&nbsp; →</button>
+      <div class="error" id="error" role="alert"></div>
+      <div class="result" id="result" aria-live="polite">
+        <div class="result-label">YOUR CALCULATED CGPA</div>
+        <div class="score" id="score">0.00</div>
+        <div class="result-meta" id="result-meta"></div>
+      </div>
+      <p class="formula">CGPA = Total (Credits × Grade Points) ÷ Total Credits</p>
+    </section>
+    <footer>Gradeflow · A simple academic calculator</footer>
+  </main>
+
+  <template id="row-template">
+    <div class="subject-row">
+      <div><label>SUBJECT</label><input class="subject-name" type="text" placeholder="e.g. Python" maxlength="60"></div>
+      <div><label>CREDITS</label><input class="credits" type="number" inputmode="decimal" min="0.1" step="any" placeholder="4"></div>
+      <div><label>GRADE POINT</label><input class="grade" type="number" inputmode="decimal" min="0" max="10" step="any" placeholder="9"></div>
+      <button class="remove" type="button" aria-label="Remove subject">×</button>
+    </div>
+  </template>
+
+  <script>
+    const list = document.getElementById("subject-list");
+    const count = document.getElementById("count");
+    const result = document.getElementById("result");
+    const errorBox = document.getElementById("error");
+
+    function addRow(name = "", credits = "", grade = "") {
+      const row = document.getElementById("row-template").content.firstElementChild.cloneNode(true);
+      row.querySelector(".subject-name").value = name;
+      row.querySelector(".credits").value = credits;
+      row.querySelector(".grade").value = grade;
+      row.querySelector(".remove").addEventListener("click", () => {
+        row.remove();
+        updateCount();
+        hideResult();
+      });
+      row.querySelectorAll("input").forEach(input => input.addEventListener("input", hideResult));
+      list.appendChild(row);
+      updateCount();
+    }
+
+    function updateCount() {
+      const n = list.children.length;
+      count.textContent = n + (n === 1 ? " subject" : " subjects");
+    }
+
+    function hideResult() {
+      result.classList.remove("show");
+      errorBox.classList.remove("show");
+    }
+
+    document.getElementById("add").addEventListener("click", () => addRow());
+
+    document.getElementById("calculate").addEventListener("click", async () => {
+      hideResult();
+      const subjects = [...list.children].map(row => ({
+        name: row.querySelector(".subject-name").value.trim(),
+        credits: row.querySelector(".credits").value,
+        grade_point: row.querySelector(".grade").value
+      }));
+
+      try {
+        const response = await fetch("/calculate", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({subjects})
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Could not calculate CGPA.");
+        document.getElementById("score").textContent = data.cgpa.toFixed(2);
+        document.getElementById("result-meta").textContent =
+          data.subject_count + " subjects · " + data.total_credits + " total credits";
+        result.classList.add("show");
+      } catch (error) {
+        errorBox.textContent = error.message;
+        errorBox.classList.add("show");
+      }
+    });
+
+    addRow("Python", "4", "9");
+    addRow("DBMS", "3", "8");
+  </script>
+</body>
+</html>
